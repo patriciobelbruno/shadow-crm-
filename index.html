@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shadow Operator CRM</title>
+<style>
+/* ── Reset & base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', sans-serif;
+  background: #F4F2EB;
+  color: #1A1915;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ── CSS tokens (hardcoded) ── */
+:root {
+  --bg-primary:    #FFFFFF;
+  --bg-secondary:  #F4F2EB;
+  --bg-tertiary:   #EAE8E0;
+  --text-primary:  #1A1915;
+  --text-secondary:#5C5B57;
+  --text-tertiary: #9C9A94;
+  --border-light:  #E3E1D9;
+  --border-mid:    #CFCDC5;
+  --radius-sm:     6px;
+  --radius-md:     8px;
+  --radius-lg:     12px;
+}
+
+/* ── Layout ── */
+.app { display: flex; height: 100vh; min-height: 600px; background: var(--bg-secondary); }
+
+/* ── Sidebar ── */
+.sidebar {
+  width: 200px; min-width: 200px;
+  background: var(--bg-primary);
+  border-right: 0.5px solid var(--border-light);
+  display: flex; flex-direction: column;
+  padding: 16px 0;
+  overflow-y: auto;
+}
+.sidebar-logo {
+  padding: 0 16px 16px;
+  border-bottom: 0.5px solid var(--border-light);
+  margin-bottom: 8px;
+}
+.sidebar-logo h2 { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.sidebar-logo p  { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+
+.nav-section {
+  display: block;
+  padding: 8px 16px 4px;
+  font-size: 10px; font-weight: 600;
+  color: var(--text-tertiary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 8px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 16px; cursor: pointer;
+  font-size: 13px; color: var(--text-secondary);
+  border-left: 2px solid transparent;
+  transition: all 0.15s;
+  user-select: none;
+}
+.nav-item:hover { background: var(--bg-secondary); color: var(--text-primary); }
+.nav-item.active {
+  color: var(--text-primary); font-weight: 500;
+  border-left-color: var(--text-primary);
+  background: var(--bg-secondary);
+}
+.nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* ── Main area ── */
+.main { flex: 1; overflow-y: auto; padding: 24px; }
+
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── Page header ── */
+.page-header { margin-bottom: 20px; }
+.page-header h1 { font-size: 18px; font-weight: 500; color: var(--text-primary); }
+.page-header p  { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+
+/* ── Metric cards ── */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.metric-card {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+}
+.metric-card .label { font-size: 11px; color: var(--text-secondary); margin-bottom: 4px; }
+.metric-card .value { font-size: 22px; font-weight: 500; color: var(--text-primary); }
+.metric-card .sub   { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+
+/* ── Cards ── */
+.card {
+  background: var(--bg-primary);
+  border: 0.5px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.card-title { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-md);
+  font-size: 13px; font-family: inherit;
+  cursor: pointer;
+  border: 0.5px solid var(--border-mid);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  transition: background 0.15s;
+  text-decoration: none;
+}
+.btn:hover { background: var(--bg-secondary); }
+.btn svg { width: 14px; height: 14px; }
+.btn-primary {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  border-color: var(--text-primary);
+}
+.btn-primary:hover { opacity: 0.82; background: var(--text-primary); }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+
+/* ── Badges ── */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 11px; font-weight: 500;
+}
+.badge-purple { background: #EEEDFE; color: #3C3489; }
+.badge-teal   { background: #E1F5EE; color: #085041; }
+.badge-amber  { background: #FAEEDA; color: #633806; }
+.badge-coral  { background: #FAECE7; color: #712B13; }
+.badge-green  { background: #EAF3DE; color: #27500A; }
+.badge-gray   { background: #F1EFE8; color: #444441; }
+
+/* ── Table ── */
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  text-align: left;
+  padding: 8px 12px;
+  font-size: 11px; font-weight: 500;
+  color: var(--text-secondary);
+  border-bottom: 0.5px solid var(--border-light);
+}
+td {
+  padding: 10px 12px;
+  border-bottom: 0.5px solid var(--border-light);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--bg-secondary); }
+
+/* ── Forms ── */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group label { font-size: 12px; color: var(--text-secondary); }
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border: 0.5px solid var(--border-mid);
+  font-size: 13px;
+  font-family: inherit;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.15s;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus { border-color: var(--text-primary); }
+.form-group textarea { resize: vertical; min-height: 60px; }
+
+/* ── Pipeline ── */
+.pipeline-cols {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.pipeline-col {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  min-height: 300px;
+}
+.pipeline-col-header {
+  font-size: 12px; font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.pipeline-col-header .count {
+  background: var(--bg-primary);
+  border: 0.5px solid var(--border-light);
+  border-radius: 10px;
+  padding: 1px 7px;
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+/* ── Lead cards ── */
+.lead-card {
+  background: var(--bg-primary);
+  border: 0.5px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.lead-card:hover { border-color: var(--border-mid); }
+.lead-card .name { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+.lead-card .meta { font-size: 11px; color: var(--text-secondary); margin-top: 3px; }
+.lead-card .actions { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+
+/* ── Modal ── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.35);
+  align-items: center; justify-content: center;
+  z-index: 100;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg-primary);
+  border-radius: var(--radius-lg);
+  border: 0.5px solid var(--border-light);
+  padding: 20px;
+  width: 480px; max-width: 95vw;
+  max-height: 85vh; overflow-y: auto;
+}
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.modal-header h3 { font-size: 16px; font-weight: 500; }
+.modal-footer {
+  display: flex; gap: 8px; justify-content: flex-end;
+  margin-top: 16px;
+}
+
+/* ── Content grid ── */
+.content-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.content-card {
+  background: var(--bg-primary);
+  border: 0.5px solid var(--border-light);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+.content-card .tipo  { font-size: 11px; font-weight: 500; margin-bottom: 6px; }
+.content-card .titulo{ font-size: 13px; color: var(--text-primary); font-weight: 500; margin-bottom: 4px; }
+.content-card .hook  { font-size: 12px; color: var(--text-secondary); margin-bottom: 8px; line-height: 1.4; }
+.content-card .footer{ display: flex; align-items: center; justify-content: space-between; }
+
+/* ── Progress ── */
+.progress-bar   { background: var(--bg-secondary); border-radius: 4px; height: 6px; overflow: hidden; }
+.progress-fill  { height: 100%; border-radius: 4px; background: var(--text-primary); }
+
+/* ── Tabs ── */
+.tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 0.5px solid var(--border-light); }
+.tab {
+  padding: 8px 14px; font-size: 13px; cursor: pointer;
+  color: var(--text-secondary);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  user-select: none;
+}
+.tab:hover { color: var(--text-primary); }
+.tab.active { color: var(--text-primary); font-weight: 500; border-bottom-color: var(--text-primary); }
+
+/* ── Empty state ── */
+.empty-state {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--text-tertiary);
+  font-size: 13px;
+}
+.empty-state svg { width: 32px; height: 32px; display: block; margin: 0 auto 8px; opacity: 0.5; }
+
+/* ── Delete button ── */
+.delete-btn {
+  background: none; border: none; cursor: pointer;
+  color: var(--text-tertiary);
+  padding: 2px 4px; border-radius: 4px; font-size: 13px;
+  display: inline-flex; align-items: center;
+  transition: color 0.15s, background 0.15s;
+}
+.delete-btn:hover { color: #E24B4A; background: #FCEBEB; }
+.delete-btn svg { width: 14px; height: 14px; }
+
+/* ── Two-col dashboard grid ── */
+.dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+/* ── Screen-reader only ── */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════ -->
+<!--  SVG ICON SPRITES (Tabler Icons)       -->
+<!-- ══════════════════════════════════════ -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <!-- layout-dashboard -->
+  <symbol id="ic-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 4h4a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/>
+    <path d="M15 4h4a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/>
+    <path d="M15 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/>
+    <path d="M5 14h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1z"/>
+  </symbol>
+  <!-- pencil -->
+  <symbol id="ic-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 20h4l10.5-10.5a2.828 2.828 0 1 0-4-4L4 16v4z"/>
+    <path d="m13.5 6.5 4 4"/>
+  </symbol>
+  <!-- users -->
+  <symbol id="ic-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/>
+    <path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
+    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+    <path d="M21 21v-2a4 4 0 0 0-3-3.85"/>
+  </symbol>
+  <!-- layout-kanban -->
+  <symbol id="ic-pipeline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 4m0 2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>
+    <path d="M14 4m0 2a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z"/>
+  </symbol>
+  <!-- user-check -->
+  <symbol id="ic-user-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0"/>
+    <path d="M6 21v-2a4 4 0 0 1 4-4h4"/>
+    <path d="m15 19 2 2 4-4"/>
+  </symbol>
+  <!-- chart-bar -->
+  <symbol id="ic-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3 12m0 1a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>
+    <path d="M9 8m0 1a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1z"/>
+    <path d="M15 4m0 1a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1z"/>
+    <path d="M4 20h14"/>
+  </symbol>
+  <!-- plus -->
+  <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 5v14M5 12h14"/>
+  </symbol>
+  <!-- x (close) -->
+  <symbol id="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M18 6L6 18M6 6l12 12"/>
+  </symbol>
+  <!-- trash -->
+  <symbol id="ic-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 7h16"/>
+    <path d="M10 11v6"/>
+    <path d="M14 11v6"/>
+    <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"/>
+    <path d="M9 7V4h6v3"/>
+  </symbol>
+</svg>
+
+<h1 class="sr-only">Shadow Operator CRM — Coaching Fitness</h1>
+
+<!-- ══════════════════════════════════════ -->
+<!--  APP SHELL                             -->
+<!-- ══════════════════════════════════════ -->
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" aria-label="Navegación principal">
+    <div class="sidebar-logo">
+      <h2>Shadow Operator</h2>
+      <p>Coaching Fitness</p>
+    </div>
+
+    <span class="nav-section">General</span>
+    <div class="nav-item active" onclick="goTo('dashboard', this)" tabindex="0">
+      <svg><use href="#ic-dashboard"/></svg> Dashboard
+    </div>
+
+    <span class="nav-section">Marketing</span>
+    <div class="nav-item" onclick="goTo('contenido', this)" tabindex="0">
+      <svg><use href="#ic-pencil"/></svg> Contenido
+    </div>
+    <div class="nav-item" onclick="goTo('leads', this)" tabindex="0">
+      <svg><use href="#ic-users"/></svg> Leads
+    </div>
+
+    <span class="nav-section">Ventas</span>
+    <div class="nav-item" onclick="goTo('pipeline', this)" tabindex="0">
+      <svg><use href="#ic-pipeline"/></svg> Pipeline
+    </div>
+    <div class="nav-item" onclick="goTo('clientes', this)" tabindex="0">
+      <svg><use href="#ic-user-check"/></svg> Clientes
+    </div>
+
+    <span class="nav-section">Análisis</span>
+    <div class="nav-item" onclick="goTo('metricas', this)" tabindex="0">
+      <svg><use href="#ic-chart"/></svg> Métricas
+    </div>
+
+    <div style="margin-top:auto;padding:16px 16px 4px;border-top:0.5px solid #E3E1D9;">
+      <button class="btn btn-sm" style="width:100%;justify-content:center;font-size:11px;color:#9C9A94;border-color:#E3E1D9;" onclick="clearAllData()">
+        Borrar todos los datos
+      </button>
+    </div>
+  </nav>
+  <main class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <p>Resumen general del negocio</p>
+      </div>
+      <div class="metrics-grid" id="dash-metrics"></div>
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Pipeline activo</span></div>
+          <div id="dash-pipeline"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Contenido reciente</span></div>
+          <div id="dash-contenido"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── CONTENIDO ── -->
+    <div id="page-contenido" class="page">
+      <div class="page-header">
+        <h1>Contenido</h1>
+        <p>Calendario editorial y tracker de piezas</p>
+      </div>
+      <div class="tabs">
+        <div class="tab active"   onclick="switchTab('todas')">Todas</div>
+        <div class="tab"          onclick="switchTab('pendiente')">Pendiente</div>
+        <div class="tab"          onclick="switchTab('publicado')">Publicado</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Piezas de contenido</span>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modalContenido')">
+            <svg><use href="#ic-plus"/></svg> Nueva pieza
+          </button>
+        </div>
+        <div id="contenido-list"></div>
+      </div>
+    </div>
+
+    <!-- ── LEADS ── -->
+    <div id="page-leads" class="page">
+      <div class="page-header">
+        <h1>Leads</h1>
+        <p>Base de prospectos y seguimiento</p>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Todos los leads</span>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modalLead')">
+            <svg><use href="#ic-plus"/></svg> Agregar lead
+          </button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th><th>Canal</th><th>Origen</th>
+              <th>Estado</th><th>Fecha</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="leads-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── PIPELINE ── -->
+    <div id="page-pipeline" class="page">
+      <div class="page-header">
+        <h1>Pipeline de ventas</h1>
+        <p>Contenido → Conversaciones → Llamadas → Ventas</p>
+      </div>
+      <div class="pipeline-cols" id="pipeline-board"></div>
+    </div>
+
+    <!-- ── CLIENTES ── -->
+    <div id="page-clientes" class="page">
+      <div class="page-header">
+        <h1>Clientes</h1>
+        <p>Clientes activos y seguimiento</p>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Clientes activos</span>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modalCliente')">
+            <svg><use href="#ic-plus"/></svg> Nuevo cliente
+          </button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th><th>Paquete</th><th>Inicio</th>
+              <th>Estado</th><th>Monto</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="clientes-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── MÉTRICAS ── -->
+    <div id="page-metricas" class="page">
+      <div class="page-header">
+        <h1>Métricas</h1>
+        <p>Análisis de conversión y performance</p>
+      </div>
+      <div class="metrics-grid" id="metricas-grid"></div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Embudo de conversión</span></div>
+        <div id="funnel-chart" style="padding:8px 0;"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!--  MODALES                               -->
+<!-- ══════════════════════════════════════ -->
+
+<!-- Modal Contenido -->
+<div class="modal-overlay" id="modalContenido" onclick="overlayClose(event,'modalContenido')">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mContenidoTitle">
+    <div class="modal-header">
+      <h3 id="mContenidoTitle">Nueva pieza de contenido</h3>
+      <button class="btn btn-sm" onclick="closeModal('modalContenido')" aria-label="Cerrar">
+        <svg><use href="#ic-x"/></svg>
+      </button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="c-titulo">Título</label>
+        <input type="text" id="c-titulo" placeholder="Ej: Cómo contar macros sin dieta">
+      </div>
+      <div class="form-group">
+        <label for="c-tipo">Tipo</label>
+        <select id="c-tipo">
+          <option>Valor/Perspectiva</option>
+          <option>Autoridad</option>
+          <option>Nicho</option>
+          <option>Motivacional</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="c-plataforma">Plataforma</label>
+        <select id="c-plataforma">
+          <option>Instagram Reels</option>
+          <option>TikTok</option>
+          <option>Stories</option>
+          <option>Post Carrusel</option>
+          <option>YouTube Shorts</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="c-estado">Estado</label>
+        <select id="c-estado">
+          <option>Idea</option>
+          <option>En producción</option>
+          <option>Publicado</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label for="c-hook">Hook (primera frase)</label>
+      <textarea id="c-hook" placeholder="Ej: Como chocolate todos los días y tengo estos abdominales"></textarea>
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label for="c-cta">CTA (call to action)</label>
+      <input type="text" id="c-cta" placeholder="Ej: Comentá MACROS y te paso la calculadora">
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modalContenido')">Cancelar</button>
+      <button class="btn btn-primary" onclick="addContenido()">Guardar pieza</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Lead -->
+<div class="modal-overlay" id="modalLead" onclick="overlayClose(event,'modalLead')">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mLeadTitle">
+    <div class="modal-header">
+      <h3 id="mLeadTitle">Agregar lead</h3>
+      <button class="btn btn-sm" onclick="closeModal('modalLead')" aria-label="Cerrar">
+        <svg><use href="#ic-x"/></svg>
+      </button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="l-nombre">Nombre</label>
+        <input type="text" id="l-nombre" placeholder="Nombre completo">
+      </div>
+      <div class="form-group">
+        <label for="l-canal">Canal</label>
+        <select id="l-canal">
+          <option>Instagram</option>
+          <option>WhatsApp</option>
+          <option>TikTok</option>
+          <option>Referido</option>
+          <option>LinkedIn</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="l-origen">Origen</label>
+        <select id="l-origen">
+          <option>Contenido orgánico</option>
+          <option>Prospección fría</option>
+          <option>Anuncio pago</option>
+          <option>Referido</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="l-estado">Estado</label>
+        <select id="l-estado">
+          <option>Nuevo</option>
+          <option>Contactado</option>
+          <option>Respondió</option>
+          <option>Call agendada</option>
+          <option>No interesado</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label for="l-notas">Notas</label>
+      <textarea id="l-notas" placeholder="Objetivo del lead, contexto, etc."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modalLead')">Cancelar</button>
+      <button class="btn btn-primary" onclick="addLead()">Agregar lead</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Cliente -->
+<div class="modal-overlay" id="modalCliente" onclick="overlayClose(event,'modalCliente')">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mClienteTitle">
+    <div class="modal-header">
+      <h3 id="mClienteTitle">Nuevo cliente</h3>
+      <button class="btn btn-sm" onclick="closeModal('modalCliente')" aria-label="Cerrar">
+        <svg><use href="#ic-x"/></svg>
+      </button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="cl-nombre">Nombre</label>
+        <input type="text" id="cl-nombre" placeholder="Nombre completo">
+      </div>
+      <div class="form-group">
+        <label for="cl-paquete">Paquete</label>
+        <select id="cl-paquete">
+          <option>Básico</option>
+          <option>Premium</option>
+          <option>VIP 1 a 1</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="cl-monto">Monto (USD)</label>
+        <input type="number" id="cl-monto" placeholder="0" min="0">
+      </div>
+      <div class="form-group">
+        <label for="cl-estado">Estado</label>
+        <select id="cl-estado">
+          <option>Activo</option>
+          <option>En pausa</option>
+          <option>Finalizado</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('modalCliente')">Cancelar</button>
+      <button class="btn btn-primary" onclick="addCliente()">Guardar cliente</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ -->
+<!--  JAVASCRIPT                            -->
+<!-- ══════════════════════════════════════ -->
+<script>
+'use strict';
+
+/* ─── Persistencia localStorage ─── */
+var LS_KEY = 'shadow_operator_crm_v1';
+
+function saveState() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      contenido: state.contenido,
+      leads:     state.leads,
+      clientes:  state.clientes
+    }));
+  } catch(e) {}
+}
+
+function loadState() {
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      var saved = JSON.parse(raw);
+      return {
+        contenido:   Array.isArray(saved.contenido)  ? saved.contenido  : [],
+        leads:       Array.isArray(saved.leads)       ? saved.leads      : [],
+        clientes:    Array.isArray(saved.clientes)    ? saved.clientes   : [],
+        contentTab:  'todas',
+        currentPage: 'dashboard'
+      };
+    }
+  } catch(e) {}
+  return { contenido: [], leads: [], clientes: [], contentTab: 'todas', currentPage: 'dashboard' };
+}
+
+/* ─── State ─── */
+var state = loadState();
+
+var ESTADOS_PIPELINE = ['Conversación', 'Call agendada', 'Propuesta enviada', 'Venta cerrada'];
+
+var BADGE_MAP = {
+  'Valor/Perspectiva': 'badge-purple',
+  'Autoridad':         'badge-teal',
+  'Nicho':             'badge-purple',
+  'Motivacional':      'badge-coral',
+  'Idea':              'badge-gray',
+  'En producción':     'badge-amber',
+  'Publicado':         'badge-green',
+  'Nuevo':             'badge-gray',
+  'Contactado':        'badge-purple',
+  'Respondió':         'badge-amber',
+  'Call agendada':     'badge-teal',
+  'No interesado':     'badge-coral',
+  'Conversación':      'badge-purple',
+  'Propuesta enviada': 'badge-teal',
+  'Venta cerrada':     'badge-green',
+  'Activo':            'badge-green',
+  'En pausa':          'badge-amber',
+  'Finalizado':        'badge-gray'
+};
+
+/* ─── Helpers ─── */
+function badge(text) {
+  var cls = BADGE_MAP[text] || 'badge-gray';
+  return '<span class="badge ' + cls + '">' + esc(text) + '</span>';
+}
+
+function esc(str) {
+  return String(str)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+function today() {
+  return new Date().toLocaleDateString('es-AR', { day:'2-digit', month:'2-digit', year:'numeric' });
+}
+
+function deleteItem(arr, id) {
+  var i = arr.findIndex(function(x){ return x.id === id; });
+  if (i > -1) arr.splice(i, 1);
+}
+
+function trashBtn(fn) {
+  return '<button class="delete-btn" onclick="' + fn + '" aria-label="Eliminar">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+    '<path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/>' +
+    '<path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12"/>' +
+    '<path d="M9 7V4h6v3"/></svg></button>';
+}
+
+/* ─── Navigation ─── */
+function goTo(page, el) {
+  state.currentPage = page;
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(function(n){ n.classList.remove('active'); });
+  document.getElementById('page-' + page).classList.add('active');
+  if (el) el.classList.add('active');
+  render(page);
+}
+
+/* ─── Modal ─── */
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function overlayClose(e, id) {
+  if (e.target === document.getElementById(id)) closeModal(id);
+}
+
+/* ─── Tabs ─── */
+function switchTab(tab) {
+  state.contentTab = tab;
+  document.querySelectorAll('#page-contenido .tab').forEach(function(t, i){
+    t.classList.toggle('active', ['todas','pendiente','publicado'][i] === tab);
+  });
+  renderContenido();
+}
+
+/* ─── Add items ─── */
+function addContenido() {
+  var titulo = document.getElementById('c-titulo').value.trim();
+  if (!titulo) { document.getElementById('c-titulo').focus(); return; }
+  state.contenido.push({
+    id: Date.now(),
+    titulo: titulo,
+    tipo:       document.getElementById('c-tipo').value,
+    plataforma: document.getElementById('c-plataforma').value,
+    estado:     document.getElementById('c-estado').value,
+    hook:       document.getElementById('c-hook').value.trim(),
+    cta:        document.getElementById('c-cta').value.trim(),
+    fecha:      today()
+  });
+  closeModal('modalContenido');
+  ['c-titulo','c-hook','c-cta'].forEach(function(id){ document.getElementById(id).value = ''; });
+  saveState();
+  renderContenido();
+  renderDashboard();
+}
+
+function addLead() {
+  var nombre = document.getElementById('l-nombre').value.trim();
+  if (!nombre) { document.getElementById('l-nombre').focus(); return; }
+  state.leads.push({
+    id: Date.now(),
+    nombre: nombre,
+    canal:   document.getElementById('l-canal').value,
+    origen:  document.getElementById('l-origen').value,
+    estado:  document.getElementById('l-estado').value,
+    notas:   document.getElementById('l-notas').value.trim(),
+    fecha:   today()
+  });
+  closeModal('modalLead');
+  document.getElementById('l-nombre').value = '';
+  document.getElementById('l-notas').value  = '';
+  saveState();
+  renderLeads();
+  renderPipeline();
+  renderDashboard();
+}
+
+function addCliente() {
+  var nombre = document.getElementById('cl-nombre').value.trim();
+  if (!nombre) { document.getElementById('cl-nombre').focus(); return; }
+  state.clientes.push({
+    id: Date.now(),
+    nombre: nombre,
+    paquete: document.getElementById('cl-paquete').value,
+    monto:   parseFloat(document.getElementById('cl-monto').value) || 0,
+    estado:  document.getElementById('cl-estado').value,
+    fecha:   today()
+  });
+  closeModal('modalCliente');
+  document.getElementById('cl-nombre').value = '';
+  document.getElementById('cl-monto').value  = '';
+  saveState();
+  renderClientes();
+  renderMetricas();
+  renderDashboard();
+}
+
+/* ─── Pipeline moves ─── */
+function moveLeadTo(id, nuevoEstado) {
+  var lead = state.leads.find(function(l){ return l.id === id; });
+  if (lead) {
+    lead.estado = nuevoEstado;
+    saveState();
+    renderPipeline();
+    renderLeads();
+    renderDashboard();
+  }
+}
+
+/* ─── Delete ─── */
+function delContenido(id) { deleteItem(state.contenido, id); saveState(); renderContenido(); renderDashboard(); }
+function delLead(id)      { deleteItem(state.leads, id);    saveState(); renderLeads(); renderPipeline(); renderMetricas(); renderDashboard(); }
+function delCliente(id)   { deleteItem(state.clientes, id); saveState(); renderClientes(); renderMetricas(); renderDashboard(); }
+
+/* ─── Metric card HTML ─── */
+function metricCard(label, value, sub) {
+  return '<div class="metric-card">' +
+    '<div class="label">' + esc(label) + '</div>' +
+    '<div class="value">' + esc(value) + '</div>' +
+    '<div class="sub">'   + esc(sub)   + '</div>' +
+  '</div>';
+}
+
+/* ─── Separator row ─── */
+var SEP = 'border-bottom:0.5px solid #E3E1D9;';
+
+/* ══ RENDER: DASHBOARD ══ */
+function renderDashboard() {
+  var totalLeads      = state.leads.length;
+  var callsAgendadas  = state.leads.filter(function(l){ return l.estado === 'Call agendada'; }).length;
+  var ventasCerradas  = state.clientes.length;
+  var revenue         = state.clientes.reduce(function(s,c){ return s + c.monto; }, 0);
+
+  document.getElementById('dash-metrics').innerHTML =
+    metricCard('Total leads',       totalLeads,                   'Acumulados') +
+    metricCard('Calls agendadas',   callsAgendadas,               'En pipeline') +
+    metricCard('Clientes cerrados', ventasCerradas,               'Activos') +
+    metricCard('Revenue',           '$' + revenue.toLocaleString('es-AR'), 'USD total');
+
+  /* Pipeline widget */
+  var pipeLeads = state.leads.filter(function(l){
+    return ['Conversación','Call agendada','Propuesta enviada'].includes(l.estado);
+  });
+  document.getElementById('dash-pipeline').innerHTML = pipeLeads.length === 0
+    ? emptyState('ic-users', 'Sin leads en pipeline')
+    : pipeLeads.slice(0,5).map(function(l){
+        return '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;' + SEP + '">' +
+          '<div><div style="font-size:13px;font-weight:500;">' + esc(l.nombre) + '</div>' +
+          '<div style="font-size:11px;color:#5C5B57;">' + esc(l.canal) + ' · ' + esc(l.fecha) + '</div></div>' +
+          badge(l.estado) + '</div>';
+      }).join('');
+
+  /* Contenido widget */
+  document.getElementById('dash-contenido').innerHTML = state.contenido.length === 0
+    ? emptyState('ic-pencil', 'Sin piezas de contenido')
+    : state.contenido.slice(-4).reverse().map(function(c){
+        return '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;' + SEP + '">' +
+          '<div><div style="font-size:13px;font-weight:500;">' + esc(c.titulo) + '</div>' +
+          '<div style="font-size:11px;color:#5C5B57;">' + esc(c.plataforma) + '</div></div>' +
+          badge(c.estado) + '</div>';
+      }).join('');
+}
+
+/* ══ RENDER: CONTENIDO ══ */
+function renderContenido() {
+  var items = state.contenido;
+  if (state.contentTab === 'pendiente') items = items.filter(function(c){ return c.estado !== 'Publicado'; });
+  if (state.contentTab === 'publicado') items = items.filter(function(c){ return c.estado === 'Publicado'; });
+
+  if (items.length === 0) {
+    document.getElementById('contenido-list').innerHTML = emptyState('ic-pencil', 'No hay piezas. Creá la primera.');
+    return;
+  }
+
+  var html = '<div class="content-grid">' + items.map(function(c){
+    return '<div class="content-card">' +
+      '<div class="tipo">' + badge(c.tipo) + ' ' + badge(c.estado) + '</div>' +
+      '<div class="titulo">' + esc(c.titulo) + '</div>' +
+      (c.hook ? '<div class="hook">"' + esc(c.hook) + '"</div>' : '') +
+      '<div class="footer">' +
+        '<span style="font-size:11px;color:#9C9A94;">' + esc(c.plataforma) + ' · ' + esc(c.fecha) + '</span>' +
+        trashBtn('delContenido(' + c.id + ')') +
+      '</div>' +
+      (c.cta ? '<div style="font-size:11px;margin-top:6px;color:#5C5B57;">CTA: ' + esc(c.cta) + '</div>' : '') +
+    '</div>';
+  }).join('') + '</div>';
+  document.getElementById('contenido-list').innerHTML = html;
+}
+
+/* ══ RENDER: LEADS ══ */
+function renderLeads() {
+  var tbody = document.getElementById('leads-table');
+  if (state.leads.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6">' + emptyState('ic-users', 'Sin leads todavía') + '</td></tr>';
+    return;
+  }
+  tbody.innerHTML = state.leads.map(function(l){
+    return '<tr>' +
+      '<td style="font-weight:500;">' + esc(l.nombre) + '</td>' +
+      '<td>' + esc(l.canal) + '</td>' +
+      '<td style="color:#5C5B57;">' + esc(l.origen) + '</td>' +
+      '<td>' + badge(l.estado) + '</td>' +
+      '<td style="color:#5C5B57;">' + esc(l.fecha) + '</td>' +
+      '<td>' + trashBtn('delLead(' + l.id + ')') + '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+/* ══ RENDER: PIPELINE ══ */
+function renderPipeline() {
+  var cols = ESTADOS_PIPELINE.map(function(estado){
+    var items = state.leads.filter(function(l){ return l.estado === estado; });
+    var cards = items.length === 0
+      ? '<div style="font-size:12px;color:#9C9A94;text-align:center;padding:16px 0;">Vacío</div>'
+      : items.map(function(l){
+          var nextEstados = ESTADOS_PIPELINE.filter(function(e){ return e !== estado; });
+          var moveOptions = nextEstados.map(function(e){
+            return '<button class="btn btn-sm" style="font-size:11px;" onclick="moveLeadTo(' + l.id + ',\'' + e + '\')">' + esc(e) + '</button>';
+          }).join('');
+          return '<div class="lead-card">' +
+            '<div class="name">' + esc(l.nombre) + '</div>' +
+            '<div class="meta">' + esc(l.canal) + ' · ' + esc(l.fecha) + '</div>' +
+            '<div class="actions">' + moveOptions +
+            trashBtn('delLead(' + l.id + ')') + '</div>' +
+          '</div>';
+        }).join('');
+
+    return '<div class="pipeline-col">' +
+      '<div class="pipeline-col-header">' + esc(estado) +
+      '<span class="count">' + items.length + '</span></div>' +
+      cards + '</div>';
+  }).join('');
+  document.getElementById('pipeline-board').innerHTML = cols;
+}
+
+/* ══ RENDER: CLIENTES ══ */
+function renderClientes() {
+  var tbody = document.getElementById('clientes-table');
+  if (state.clientes.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6">' + emptyState('ic-user-check', 'Sin clientes todavía') + '</td></tr>';
+    return;
+  }
+  tbody.innerHTML = state.clientes.map(function(c){
+    return '<tr>' +
+      '<td style="font-weight:500;">' + esc(c.nombre) + '</td>' +
+      '<td>' + esc(c.paquete) + '</td>' +
+      '<td style="color:#5C5B57;">' + esc(c.fecha) + '</td>' +
+      '<td>' + badge(c.estado) + '</td>' +
+      '<td style="font-weight:500;">$' + c.monto.toLocaleString('es-AR') + '</td>' +
+      '<td>' + trashBtn('delCliente(' + c.id + ')') + '</td>' +
+    '</tr>';
+  }).join('');
+}
+
+/* ══ RENDER: MÉTRICAS ══ */
+function renderMetricas() {
+  var total       = state.leads.length;
+  var respondieron= state.leads.filter(function(l){ return ['Respondió','Call agendada'].includes(l.estado); }).length;
+  var calls       = state.leads.filter(function(l){ return l.estado === 'Call agendada'; }).length;
+  var cerrados    = state.clientes.length;
+  var revenue     = state.clientes.reduce(function(s,c){ return s + c.monto; }, 0);
+  var tasa        = total > 0 ? Math.round((cerrados / total) * 100) : 0;
+  var ticketProm  = cerrados > 0 ? Math.round(revenue / cerrados) : 0;
+
+  document.getElementById('metricas-grid').innerHTML =
+    metricCard('Leads totales',   total,                              'Acumulados') +
+    metricCard('Tasa de cierre',  tasa + '%',                        'Leads → Clientes') +
+    metricCard('Ticket promedio', '$' + ticketProm.toLocaleString('es-AR'), 'USD por cliente') +
+    metricCard('Revenue total',   '$' + revenue.toLocaleString('es-AR'),   'USD cobrados');
+
+  var steps = [
+    { label: 'Leads contactados', val: total },
+    { label: 'Respondieron',      val: respondieron },
+    { label: 'Calls agendadas',   val: calls },
+    { label: 'Clientes cerrados', val: cerrados }
+  ];
+  var max = Math.max(total, 1);
+  document.getElementById('funnel-chart').innerHTML = steps.map(function(s){
+    var pct = Math.round((s.val / max) * 100);
+    return '<div style="margin-bottom:14px;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">' +
+        '<span style="font-size:13px;color:#5C5B57;">' + esc(s.label) + '</span>' +
+        '<span style="font-size:13px;font-weight:500;">' + s.val + '</span>' +
+      '</div>' +
+      '<div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div>' +
+    '</div>';
+  }).join('');
+}
+
+/* ── Empty state helper (inline SVG) ── */
+var ICON_PATHS = {
+  'ic-pencil':     '<path d="M4 20h4l10.5-10.5a2.828 2.828 0 1 0-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>',
+  'ic-users':      '<path d="M9 7m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/>',
+  'ic-user-check': '<path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0-8 0"/><path d="M6 21v-2a4 4 0 0 1 4-4h4"/><path d="m15 19 2 2 4-4"/>'
+};
+
+function emptyState(iconId, text) {
+  var paths = ICON_PATHS[iconId] || '';
+  return '<div class="empty-state">' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+    paths + '</svg>' + esc(text) + '</div>';
+}
+
+/* ── Router ── */
+function render(page) {
+  if (page === 'dashboard')  renderDashboard();
+  if (page === 'contenido')  renderContenido();
+  if (page === 'leads')      renderLeads();
+  if (page === 'pipeline')   renderPipeline();
+  if (page === 'clientes')   renderClientes();
+  if (page === 'metricas')   renderMetricas();
+}
+
+/* ── Borrar todos los datos ── */
+function clearAllData() {
+  if (!confirm('¿Borrar todos los datos? Esta acción no se puede deshacer.')) return;
+  state.contenido = [];
+  state.leads     = [];
+  state.clientes  = [];
+  saveState();
+  render(state.currentPage);
+  renderDashboard();
+}
+
+/* ── Keyboard nav ── */
+document.querySelectorAll('.nav-item').forEach(function(el){
+  el.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' ') el.click();
+  });
+});
+
+/* ── Init ── */
+renderDashboard();
+</script>
+</body>
+</html>
